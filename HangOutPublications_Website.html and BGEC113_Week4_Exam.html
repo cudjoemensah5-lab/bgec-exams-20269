@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HangOut Publications – Smart Tools for Ghanaian Students</title>
+<meta name="description" content="HangOut Publications creates smart academic exam tools, study resources and campus content for university students across Ghana. Built at UPSA.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --teal:    #007b7b;
+  --teal2:   #009999;
+  --orange:  #f4a623;
+  --orange2: #e8860a;
+  --green:   #1a6b3c;
+  --green2:  #2d9b58;
+  --cream:   #fdf8f0;
+  --ink:     #131b14;
+  --muted:   #5c6b5e;
+  --k1: #cc0000; --k2: #f4a623; --k3: #006400;
+  --k4: #000080; --k5: #ffd700; --k6: #8b0000;
+  --r: 18px;
+}
+
+/* ═══════════════════════════════════════════
+   RESET + BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; }
+
+/* ═══════════════════════════════════════════
+   KENTE STRIP
+═══════════════════════════════════════════ */
+.kente {
+  height: 16px;
+  background: repeating-linear-gradient(90deg,
+    var(--k1) 0px,  var(--k1) 18px,
+    var(--k5) 18px, var(--k5) 36px,
+    var(--k3) 36px, var(--k3) 54px,
+    var(--k4) 54px, var(--k4) 72px,
+    var(--k2) 72px, var(--k2) 90px,
+    var(--k6) 90px, var(--k6) 108px
+  );
+}
+.kente-thin {
+  height: 7px;
+  background: repeating-linear-gradient(90deg,
+    var(--k1) 0,var(--k1) 10px, var(--k5) 10px,var(--k5) 20px,
+    var(--k3) 20px,var(--k3) 30px, var(--k4) 30px,var(--k4) 40px,
+    var(--k2) 40px,var(--k2) 50px
+  );
+}
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════ */
+@keyframes fadeUp   { from{opacity:0;transform:translateY(36px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+@keyframes slideR   { from{opacity:0;transform:translateX(-40px)} to{opacity:1;transform:translateX(0)} }
+@keyframes float    { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+@keyframes spin     { to{transform:rotate(360deg)} }
+@keyframes shimmer  { 0%{background-position:200% center} 100%{background-position:-200% center} }
+@keyframes pulse    { 0%,100%{box-shadow:0 0 0 0 rgba(244,166,35,.4)} 70%{box-shadow:0 0 0 16px rgba(244,166,35,0)} }
+@keyframes kenteScroll {
+  from { background-position: 0 0; }
+  to   { background-position: 108px 0; }
+}
+.kente { animation: kenteScroll 2s linear infinite; }
+
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ═══════════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(253, 248, 240, .95);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid rgba(0,123,123,.12);
+  padding: 0 5vw;
+  height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: box-shadow .3s;
+}
+nav.scrolled { box-shadow: 0 4px 30px rgba(0,0,0,.12); }
+.nav-logo { display: flex; align-items: center; gap: 10px; }
+.nav-logo svg { width: 44px; height: 44px; }
+.nav-logo-text .hang { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 900; }
+.hang-t { color: var(--teal); }
+.hang-o { color: var(--orange); }
+.nav-logo-text .pubs { font-size: 8px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+.nav-links { display: flex; gap: 32px; align-items: center; }
+.nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); transition: color .2s; }
+.nav-links a:hover { color: var(--teal); }
+.nav-cta {
+  background: linear-gradient(135deg, var(--teal), var(--teal2));
+  color: white !important; padding: 10px 22px; border-radius: 50px;
+  font-weight: 700 !important; font-size: 13px !important;
+  transition: transform .2s, box-shadow .2s !important;
+}
+.nav-cta:hover { transform: translateY(-2px) !important; box-shadow: 0 6px 20px rgba(0,123,123,.4) !important; }
+.nav-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+.nav-burger span { display: block; width: 24px; height: 2px; background: var(--ink); border-radius: 2px; transition: .3s; }
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #0a3d1f 0%, #1a6b3c 45%, #007b7b 80%, #f4a623 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 100px 5vw 60px;
+  position: relative; overflow: hidden;
+}
+
+/* Adinkra-inspired background pattern */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255,215,0,.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(0,150,150,.12) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+/* Floating geometric shapes */
+.hero-shape {
+  position: absolute; border-radius: 50%; opacity: .08;
+  background: white; animation: float 6s ease-in-out infinite;
+}
+.hs1 { width:300px;height:300px; top:-100px; left:-100px; animation-delay:0s; }
+.hs2 { width:200px;height:200px; bottom:-60px; right:-60px; animation-delay:2s; }
+.hs3 { width:120px;height:120px; top:40%; right:8%; animation-delay:4s; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.15); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 50px; padding: 8px 20px; margin-bottom: 28px;
+  font-size: 13px; color: rgba(255,255,255,.9); font-weight: 600;
+  animation: fadeIn .8s ease both;
+}
+.badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pulse 2s infinite; }
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 7vw, 76px);
+  font-weight: 900; color: white; line-height: 1.1;
+  margin-bottom: 24px;
+  animation: fadeUp .8s .2s ease both;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, var(--orange), var(--k5));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(15px, 2vw, 19px); color: rgba(255,255,255,.8);
+  max-width: 620px; line-height: 1.7; margin-bottom: 40px;
+  animation: fadeUp .8s .4s ease both;
+}
+
+.hero-buttons {
+  display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+  animation: fadeUp .8s .6s ease both;
+}
+.btn-hero-primary {
+  background: var(--orange); color: var(--ink);
+  padding: 16px 36px; border-radius: 50px; font-weight: 800; font-size: 15px;
+  transition: .2s; box-shadow: 0 8px 30px rgba(244,166,35,.4);
+}
+.btn-hero-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(244,166,35,.5); }
+.btn-hero-secondary {
+  background: rgba(255,255,255,.15); color: white;
+  border: 2px solid rgba(255,255,255,.4);
+  padding: 14px 32px; border-radius: 50px; font-weight: 700; font-size: 15px;
+  transition: .2s; backdrop-filter: blur(6px);
+}
+.btn-hero-secondary:hover { background: rgba(255,255,255,.25); transform: translateY(-2px); }
+
+/* Hero logo */
+.hero-logo-wrap {
+  margin-bottom: 32px;
+  animation: fadeIn .6s ease both;
+}
+.hero-logo-wrap svg { width: 90px; height: 90px; filter: drop-shadow(0 8px 24px rgba(0,0,0,.4)); }
+
+/* Scroll arrow */
+.scroll-arrow {
+  position: absolute; bottom: 28px; left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,.5); font-size: 22px;
+  animation: float 2s ease-in-out infinite;
+}
+
+/* ═══════════════════════════════════════════
+   STATS STRIP
+═══════════════════════════════════════════ */
+.stats-strip {
+  background: var(--ink);
+  padding: 28px 5vw;
+  display: flex; justify-content: center; gap: 0; flex-wrap: wrap;
+}
+.stat-item {
+  text-align: center; padding: 12px 40px;
+  border-right: 1px solid rgba(255,255,255,.1);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 900; color: var(--orange);
+}
+.stat-lbl { font-size: 12px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+/* ═══════════════════════════════════════════
+   SECTION BASE
+═══════════════════════════════════════════ */
+section { padding: 80px 5vw; }
+.section-label {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 3px; color: var(--teal);
+  background: rgba(0,123,123,.1); padding: 6px 16px; border-radius: 50px;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 4vw, 46px); font-weight: 900;
+  color: var(--ink); line-height: 1.2; margin-bottom: 16px;
+}
+.section-sub { font-size: 16px; color: var(--muted); line-height: 1.7; max-width: 560px; }
+
+/* ═══════════════════════════════════════════
+   ABOUT / STORY SECTION
+═══════════════════════════════════════════ */
+.about-section { background: white; }
+.about-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+}
+.about-visual {
+  position: relative;
+}
+.about-card-main {
+  background: linear-gradient(160deg, var(--green), var(--teal));
+  border-radius: 24px; padding: 40px;
+  color: white; position: relative; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(26,107,60,.3);
+}
+.about-card-main::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.about-card-main .big-q {
+  font-family: 'Playfair Display', serif;
+  font-size: 80px; font-weight: 900; opacity: .15; line-height: 1;
+  position: absolute; top: 16px; right: 24px;
+}
+.about-card-main h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 16px; position: relative; }
+.about-card-main p { font-size: 15px; opacity: .9; line-height: 1.7; position: relative; }
+
+.about-float-card {
+  position: absolute; bottom: -24px; right: -24px;
+  background: var(--orange); border-radius: 16px; padding: 20px 24px;
+  box-shadow: 0 12px 40px rgba(244,166,35,.4);
+}
+.about-float-card .af-num { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; color: white; }
+.about-float-card .af-lbl { font-size: 11px; color: rgba(255,255,255,.8); text-transform: uppercase; letter-spacing: 1px; }
+
+.about-content .section-sub { max-width: 100%; }
+.feature-list { margin-top: 28px; display: flex; flex-direction: column; gap: 16px; }
+.feature-row {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 16px 20px; border-radius: 14px; background: #fafaf8;
+  border: 1px solid rgba(0,123,123,.1); transition: .2s;
+}
+.feature-row:hover { background: rgba(0,123,123,.05); transform: translateX(6px); }
+.feature-icon { font-size: 28px; flex-shrink: 0; }
+.feature-text h4 { font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.feature-text p { font-size: 13px; color: var(--muted); }
+
+/* ═══════════════════════════════════════════
+   TOOLS / RESOURCES SECTION
+═══════════════════════════════════════════ */
+.tools-section { background: var(--cream); }
+.tools-header { text-align: center; margin-bottom: 52px; }
+.tools-header .section-sub { margin: 0 auto; }
+.tools-grid {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px;
+}
+
+.tool-card {
+  background: white; border-radius: 22px; overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,.07);
+  transition: transform .3s, box-shadow .3s;
+  display: flex; flex-direction: column;
+}
+.tool-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,.13); }
+
+.tool-card-top {
+  padding: 32px 28px 24px;
+  position: relative;
+}
+.tc-featured .tool-card-top {
+  background: linear-gradient(160deg, var(--green), var(--teal));
+  color: white;
+}
+.tc-featured .tool-tag,
+.tc-featured .tool-course { color: rgba(255,255,255,.7) !important; }
+.tc-featured .tool-title { color: white !important; }
+.tc-featured .tool-desc { color: rgba(255,255,255,.85) !important; }
+
+.tool-tag {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--teal); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.tool-tag-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+.tool-course { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+.tool-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.tool-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+.tool-badge-wrap { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.tool-badge {
+  font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px;
+  background: rgba(0,123,123,.1); color: var(--teal);
+}
+.tc-featured .tool-badge { background: rgba(255,255,255,.2); color: white; }
+
+.tool-card-bottom {
+  padding: 20px 28px; border-top: 1px solid #f0f0f0; margin-top: auto;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.tool-dl-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--teal), var(--teal2));
+  color: white; padding: 10px 22px; border-radius: 50px;
+  font-weight: 700; font-size: 13px; transition: .2s;
+  cursor: pointer; border: none;
+}
+.tool-dl-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,123,123,.35); }
+.tc-featured .tool-dl-btn {
+  background: var(--orange); color: var(--ink);
+}
+.tc-featured .tool-dl-btn:hover { box-shadow: 0 6px 20px rgba(244,166,35,.4); }
+
+.tool-wa-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: #25D366; font-size: 13px; font-weight: 700; padding: 8px;
+  border-radius: 50px; transition: .2s;
+}
+.tool-wa-btn:hover { background: rgba(37,211,102,.1); }
+
+/* NEW badge */
+.new-badge {
+  position: absolute; top: 20px; right: 20px;
+  background: var(--orange); color: var(--ink);
+  font-size: 10px; font-weight: 900; padding: 4px 10px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 1px;
+  animation: pulse 2s infinite;
+}
+
+/* ═══════════════════════════════════════════
+   HOW IT WORKS
+═══════════════════════════════════════════ */
+.how-section {
+  background: linear-gradient(160deg, var(--ink) 0%, #1a2e1e 100%);
+  color: white;
+}
+.how-header { text-align: center; margin-bottom: 52px; }
+.how-header .section-title { color: white; }
+.how-header .section-label { color: var(--orange); background: rgba(244,166,35,.15); }
+.how-header .section-sub { color: rgba(255,255,255,.65); margin: 0 auto; }
+
+.steps-grid {
+  max-width: 1000px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2px;
+  position: relative;
+}
+.step-card {
+  padding: 36px 28px; text-align: center;
+  position: relative;
+}
+.step-card::after {
+  content: '→';
+  position: absolute; right: -14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--orange); font-size: 22px; font-weight: 700;
+}
+.step-card:last-child::after { display: none; }
+
+.step-num {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal), var(--green));
+  color: white; font-family: 'Playfair Display', serif;
+  font-size: 24px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 24px rgba(0,123,123,.4);
+}
+.step-icon { font-size: 32px; margin-bottom: 12px; }
+.step-title { font-weight: 700; color: white; margin-bottom: 8px; font-size: 16px; }
+.step-text { font-size: 13px; color: rgba(255,255,255,.6); line-height: 1.6; }
+
+/* ═══════════════════════════════════════════
+   TESTIMONIAL / QUOTE
+═══════════════════════════════════════════ */
+.quote-section { background: white; text-align: center; padding: 80px 5vw; }
+.quote-inner { max-width: 800px; margin: 0 auto; }
+.quote-mark { font-size: 80px; color: var(--orange); font-family: 'Playfair Display', serif; line-height: .5; margin-bottom: 20px; }
+.quote-text {
+  font-family: 'Playfair Display', serif; font-style: italic;
+  font-size: clamp(18px, 2.5vw, 26px); color: var(--ink); line-height: 1.6; margin-bottom: 24px;
+}
+.quote-author { font-size: 14px; font-weight: 700; color: var(--teal); }
+
+/* ═══════════════════════════════════════════
+   CTA SECTION
+═══════════════════════════════════════════ */
+.cta-section {
+  padding: 80px 5vw;
+  background: linear-gradient(160deg, var(--green) 0%, var(--teal) 60%, #005f5f 100%);
+  text-align: center; position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    45deg, transparent 0px, transparent 30px,
+    rgba(255,255,255,.02) 30px, rgba(255,255,255,.02) 60px
+  );
+}
+.cta-inner { position: relative; max-width: 700px; margin: 0 auto; }
+.cta-section .section-title { color: white; }
+.cta-section .section-sub { color: rgba(255,255,255,.75); margin: 0 auto 36px; max-width: 500px; }
+.cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.btn-cta-wa {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #25D366; color: white; padding: 16px 32px; border-radius: 50px;
+  font-weight: 800; font-size: 15px; transition: .2s;
+  box-shadow: 0 8px 30px rgba(37,211,102,.4);
+}
+.btn-cta-wa:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(37,211,102,.5); }
+.btn-cta-outline {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.15); color: white; border: 2px solid rgba(255,255,255,.4);
+  padding: 14px 28px; border-radius: 50px; font-weight: 700; font-size: 15px; transition: .2s;
+}
+.btn-cta-outline:hover { background: rgba(255,255,255,.25); transform: translateY(-2px); }
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer {
+  background: var(--ink); color: rgba(255,255,255,.6);
+  padding: 48px 5vw 24px;
+}
+.footer-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px;
+  padding-bottom: 36px; border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.footer-brand .fl-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.footer-brand p { font-size: 13px; line-height: 1.7; max-width: 280px; }
+.footer-col h4 { color: white; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+.footer-col a { display: block; font-size: 13px; color: rgba(255,255,255,.5); margin-bottom: 10px; transition: color .2s; }
+.footer-col a:hover { color: var(--orange); }
+.footer-bottom {
+  max-width: 1100px; margin: 0 auto;
+  padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: gap;
+  font-size: 12px;
+}
+.footer-bottom span { color: var(--orange); }
+
+/* ═══════════════════════════════════════════
+   MOBILE NAV DRAWER
+═══════════════════════════════════════════ */
+.mobile-nav {
+  display: none; position: fixed; inset: 0; z-index: 300;
+  background: var(--cream); flex-direction: column;
+  align-items: center; justify-content: center; gap: 32px;
+}
+.mobile-nav.open { display: flex; animation: fadeIn .2s ease; }
+.mobile-nav a { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--ink); }
+.mobile-nav a:hover { color: var(--teal); }
+.mobile-close { position: absolute; top: 20px; right: 20px; font-size: 28px; cursor: pointer; color: var(--muted); }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .about-inner { grid-template-columns: 1fr; }
+  .about-visual { display: none; }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  .nav-burger { display: flex; }
+  .stats-strip { gap: 0; }
+  .stat-item { flex: 1 1 50%; border-right: none; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .step-card::after { display: none; }
+  .footer-inner { grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- KENTE TOP -->
+<div class="kente"></div>
+
+<!-- ═══════════ NAVBAR ═══════════ -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="60" r="36" fill="#008080" opacity=".9"/>
+      <ellipse cx="50" cy="60" rx="20" ry="36" fill="none" stroke="white" stroke-width="1.5" opacity=".6"/>
+      <line x1="14" y1="60" x2="86" y2="60" stroke="white" stroke-width="1.5" opacity=".6"/>
+      <ellipse cx="50" cy="60" rx="36" ry="13" fill="none" stroke="white" stroke-width="1.5" opacity=".6"/>
+      <rect x="30" y="21" width="40" height="8" rx="2" fill="#1a1a2e"/>
+      <polygon points="50,10 22,24 50,28 78,24" fill="#2d2d5e"/>
+      <line x1="78" y1="24" x2="82" y2="36" stroke="#2d2d5e" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="82" cy="38" r="4" fill="#f4a623"/>
+      <circle cx="70" cy="75" r="14" fill="#f4a623"/>
+      <polyline points="63,75 68,81 78,68" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="nav-logo-text">
+      <div class="hang"><span class="hang-t">Hang</span><span class="hang-o">Out</span></div>
+      <div class="pubs">Publications</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#tools">Resources</a>
+    <a href="#how">How It Works</a>
+    <a href="#contact" class="nav-cta">Get in Touch</a>
+  </div>
+  <div class="nav-burger" onclick="toggleMobileNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <span class="mobile-close" onclick="toggleMobileNav()">✕</span>
+  <a href="#about" onclick="toggleMobileNav()">About</a>
+  <a href="#tools" onclick="toggleMobileNav()">Resources</a>
+  <a href="#how" onclick="toggleMobileNav()">How It Works</a>
+  <a href="#contact" onclick="toggleMobileNav()">Contact</a>
+</div>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero" id="home">
+  <div class="hero-shape hs1"></div>
+  <div class="hero-shape hs2"></div>
+  <div class="hero-shape hs3"></div>
+
+  <div class="hero-logo-wrap">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="60" r="36" fill="#008080" opacity=".9"/>
+      <ellipse cx="50" cy="60" rx="20" ry="36" fill="none" stroke="white" stroke-width="2" opacity=".5"/>
+      <line x1="14" y1="60" x2="86" y2="60" stroke="white" stroke-width="2" opacity=".5"/>
+      <ellipse cx="50" cy="60" rx="36" ry="13" fill="none" stroke="white" stroke-width="2" opacity=".5"/>
+      <rect x="30" y="21" width="40" height="8" rx="2" fill="rgba(255,255,255,.9)"/>
+      <polygon points="50,10 22,24 50,28 78,24" fill="rgba(255,255,255,.95)"/>
+      <line x1="78" y1="24" x2="82" y2="36" stroke="rgba(255,255,255,.9)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="82" cy="38" r="5" fill="#f4a623"/>
+      <circle cx="70" cy="75" r="14" fill="#f4a623"/>
+      <polyline points="63,75 68,81 78,68" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    Built at UPSA · Made for Students Across Ghana
+  </div>
+
+  <h1>Smart Tools for<br><span>Ghana's Students</span></h1>
+
+  <p class="hero-sub">
+    HangOut Publications creates powerful online exam systems, study resources and campus content — designed specifically for university students in Ghana.
+  </p>
+
+  <div class="hero-buttons">
+    <a href="#tools" class="btn-hero-primary">📚 See Our Resources</a>
+    <a href="https://wa.me/233531548864" target="_blank" class="btn-hero-secondary">💬 WhatsApp Us</a>
+  </div>
+
+  <div class="scroll-arrow">↓</div>
+</section>
+
+<!-- KENTE DIVIDER -->
+<div class="kente"></div>
+
+<!-- ═══════════ STATS ═══════════ -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-num" data-target="45">0</div>
+    <div class="stat-lbl">Exam Questions</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="17">0</div>
+    <div class="stat-lbl">Universities Covered</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="3">0</div>
+    <div class="stat-lbl">Courses & Growing</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">🇬🇭</div>
+    <div class="stat-lbl">Made in Ghana</div>
+  </div>
+</div>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<section class="about-section" id="about">
+  <div class="about-inner">
+    <div class="about-visual reveal">
+      <div class="about-card-main">
+        <div class="big-q">"</div>
+        <h3>Why HangOut Publications?</h3>
+        <p>We believe every Ghanaian student deserves access to smart, well-designed learning tools — not just those at elite institutions. Our tools are built from the ground up with Ghanaian students in mind: their universities, their programmes, their culture.</p>
+      </div>
+      <div class="about-float-card">
+        <div class="af-num">A+</div>
+        <div class="af-lbl">Our Goal for You</div>
+      </div>
+    </div>
+
+    <div class="about-content reveal">
+      <div class="section-label">About Us</div>
+      <h2 class="section-title">Education tools built with purpose</h2>
+      <p class="section-sub">HangOut Publications is an educational content brand based at the University of Professional Studies, Accra (UPSA). We build interactive exam systems, study guides and campus content for students across Ghana.</p>
+
+      <div class="feature-list">
+        <div class="feature-row">
+          <div class="feature-icon">🎓</div>
+          <div class="feature-text">
+            <h4>Built by an Educator</h4>
+            <p>Created by a lecturer at UPSA who understands exactly what students need to succeed.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">🇬🇭</div>
+          <div class="feature-text">
+            <h4>Proudly Ghanaian</h4>
+            <p>Kente-inspired designs, Ghanaian universities, local examples — every detail reflects Ghana.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">🔓</div>
+          <div class="feature-text">
+            <h4>Free to Use</h4>
+            <p>All our exam tools are shared freely to help students study better and score higher.</p>
+          </div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">🎙️</div>
+          <div class="feature-text">
+            <h4>Voice-Powered Technology</h4>
+            <p>Our exams feature voice-to-text and audio recording so lecturers can hear students' answers.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ TOOLS ═══════════ -->
+<section class="tools-section" id="tools">
+  <div class="tools-header reveal">
+    <div class="section-label">Resources</div>
+    <h2 class="section-title">Our Exam Tools & Resources</h2>
+    <p class="section-sub">Download free, ready-to-use exam files for your courses. Each tool is packed with smart features to make studying and testing easier.</p>
+  </div>
+
+  <div class="tools-grid">
+
+    <!-- FEATURED CARD -->
+    <div class="tool-card tc-featured reveal">
+      <div class="tool-card-top">
+        <div class="new-badge">NEW</div>
+        <div class="tool-tag"><span class="tool-tag-dot"></span> Online Exam</div>
+        <div class="tool-course">BGEC113 · Environmental Management</div>
+        <div class="tool-title">Introduction to Environmental Economics</div>
+        <div class="tool-desc">Week 4 exam with 35 MCQ + 10 theory questions, 55-minute timer, voice recording, auto-grading and WhatsApp result sharing.</div>
+        <div class="tool-badge-wrap">
+          <span class="tool-badge">45 Questions</span>
+          <span class="tool-badge">Voice Recorder</span>
+          <span class="tool-badge">Auto-Grade</span>
+          <span class="tool-badge">55 Min Timer</span>
+        </div>
+      </div>
+      <div class="tool-card-bottom">
+        <a href="BGEC113_Week4_Exam.html" class="tool-dl-btn">
+          ⬇️ Download Exam
+        </a>
+        <a href="https://wa.me/233531548864?text=Hello!%20I%20want%20to%20access%20the%20BGEC113%20Week%204%20exam." target="_blank" class="tool-wa-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Get Password
+        </a>
+      </div>
+    </div>
+
+    <!-- COMING SOON CARDS -->
+    <div class="tool-card reveal">
+      <div class="tool-card-top" style="background:linear-gradient(160deg,#f0f7f4,#e8f5e9);">
+        <div class="tool-tag" style="color:var(--green);"><span class="tool-tag-dot"></span> Online Exam</div>
+        <div class="tool-course">BGEC103 · Business Communication</div>
+        <div class="tool-title">Business Communication Fundamentals</div>
+        <div class="tool-desc">Comprehensive exam covering communication theory, oral and written skills, business correspondence and professional ethics.</div>
+        <div class="tool-badge-wrap">
+          <span class="tool-badge">MCQ + Theory</span>
+          <span class="tool-badge">Auto-Grade</span>
+          <span class="tool-badge">Coming Soon</span>
+        </div>
+      </div>
+      <div class="tool-card-bottom">
+        <a href="https://wa.me/233531548864?text=Hello!%20I%27m%20interested%20in%20the%20BGEC103%20exam%20tool." target="_blank" class="tool-dl-btn" style="background:linear-gradient(135deg,var(--green),var(--green2));">
+          🔔 Notify Me
+        </a>
+        <a href="https://wa.me/233531548864" target="_blank" class="tool-wa-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <div class="tool-card reveal">
+      <div class="tool-card-top" style="background:linear-gradient(160deg,#fff8ee,#fef3e2);">
+        <div class="tool-tag" style="color:var(--orange2);"><span class="tool-tag-dot"></span> Study Guide</div>
+        <div class="tool-course">All Courses · UPSA</div>
+        <div class="tool-title">Campus Study & Revision Packs</div>
+        <div class="tool-desc">Summarised notes, past question breakdowns, and mnemonics designed around UPSA's syllabus for faster exam preparation.</div>
+        <div class="tool-badge-wrap">
+          <span class="tool-badge" style="background:rgba(244,166,35,.12);color:var(--orange2);">Study Notes</span>
+          <span class="tool-badge" style="background:rgba(244,166,35,.12);color:var(--orange2);">Past Questions</span>
+          <span class="tool-badge" style="background:rgba(244,166,35,.12);color:var(--orange2);">Coming Soon</span>
+        </div>
+      </div>
+      <div class="tool-card-bottom">
+        <a href="https://wa.me/233531548864?text=Hello!%20I%20want%20to%20know%20about%20the%20study%20packs." target="_blank" class="tool-dl-btn" style="background:linear-gradient(135deg,var(--orange),var(--orange2));">
+          🔔 Notify Me
+        </a>
+        <a href="https://wa.me/233531548864" target="_blank" class="tool-wa-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ HOW IT WORKS ═══════════ -->
+<section class="how-section" id="how">
+  <div class="how-header reveal">
+    <div class="section-label">How It Works</div>
+    <h2 class="section-title">Simple. Smart. Secure.</h2>
+    <p class="section-sub">Our exam tools are designed to be easy to use for both students and lecturers — no logins, no apps, just open and start.</p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-icon">⬇️</div>
+      <div class="step-num">1</div>
+      <div class="step-title">Download the File</div>
+      <div class="step-text">Click the download button to get the HTML exam file. No installation needed.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-icon">🔐</div>
+      <div class="step-num">2</div>
+      <div class="step-title">Get Your Password</div>
+      <div class="step-text">Contact your lecturer via WhatsApp to receive your unique exam password.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-icon">📝</div>
+      <div class="step-num">3</div>
+      <div class="step-title">Register & Start</div>
+      <div class="step-text">Enter your name, student ID, university and programme, then begin the timed exam.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-icon">🏆</div>
+      <div class="step-num">4</div>
+      <div class="step-title">Get Your Results</div>
+      <div class="step-text">Instant score, grade, feedback and motivational tips — automatically sent to your lecturer.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ QUOTE ═══════════ -->
+<section class="quote-section">
+  <div class="quote-inner reveal">
+    <div class="kente-thin" style="border-radius:4px;margin-bottom:36px;"></div>
+    <div class="quote-mark">"</div>
+    <p class="quote-text">Onipa na ohia onipa — a person needs a person. Every student in Ghana deserves tools that take them seriously, celebrate their culture, and help them reach their full potential.</p>
+    <div class="quote-author">— HangOut Publications · UPSA, Accra, Ghana 🇬🇭</div>
+    <div class="kente-thin" style="border-radius:4px;margin-top:36px;"></div>
+  </div>
+</section>
+
+<!-- ═══════════ CTA ═══════════ -->
+<section class="cta-section" id="contact">
+  <div class="cta-inner reveal">
+    <div class="section-label" style="color:var(--orange);background:rgba(244,166,35,.2);">Get In Touch</div>
+    <h2 class="section-title">Ready to use our tools?</h2>
+    <p class="section-sub">WhatsApp us to get your exam password, request a new exam tool, or just say hello. We're here to help.</p>
+    <div class="cta-buttons">
+      <a href="https://wa.me/233531548864?text=Hello%20HangOut%20Publications!%20I%20found%20your%20website%20and%20I%27d%20like%20to%20learn%20more." target="_blank" class="btn-cta-wa">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp Us
+      </a>
+      <a href="mailto:cudjoemensah5@gmail.com?subject=Hello%20HangOut%20Publications" class="btn-cta-outline">
+        📧 Email Us
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<div class="kente"></div>
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="fl-logo">
+        <svg viewBox="0 0 100 100" width="40" height="40">
+          <circle cx="50" cy="60" r="36" fill="#008080" opacity=".9"/>
+          <ellipse cx="50" cy="60" rx="20" ry="36" fill="none" stroke="white" stroke-width="1.5" opacity=".5"/>
+          <line x1="14" y1="60" x2="86" y2="60" stroke="white" stroke-width="1.5" opacity=".5"/>
+          <ellipse cx="50" cy="60" rx="36" ry="13" fill="none" stroke="white" stroke-width="1.5" opacity=".5"/>
+          <rect x="30" y="21" width="40" height="8" rx="2" fill="rgba(255,255,255,.8)"/>
+          <polygon points="50,10 22,24 50,28 78,24" fill="rgba(255,255,255,.9)"/>
+          <circle cx="82" cy="38" r="4" fill="#f4a623"/>
+          <circle cx="70" cy="75" r="14" fill="#f4a623"/>
+          <polyline points="63,75 68,81 78,68" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:900;">
+            <span style="color:#7fd5d5;">Hang</span><span style="color:#f4a623;">Out</span>
+          </div>
+          <div style="font-size:8px;color:rgba(255,255,255,.4);letter-spacing:3px;">PUBLICATIONS</div>
+        </div>
+      </div>
+      <p>Smart academic tools and exam systems built for university students across Ghana. Proudly made at UPSA, Accra.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="#tools">BGEC113 Exam – Week 4</a>
+      <a href="#tools">BGEC103 Exam (Coming Soon)</a>
+      <a href="#tools">Study Packs (Coming Soon)</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="https://wa.me/233531548864" target="_blank">📱 WhatsApp</a>
+      <a href="mailto:cudjoemensah5@gmail.com">📧 Email</a>
+      <a href="#">🏫 UPSA, Accra, Ghana</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 <span>HangOut Publications</span>. All rights reserved.</span>
+    <span>Made with ❤️ for Ghanaian Students 🇬🇭</span>
+  </div>
+</footer>
+
+<script>
+// Navbar scroll shadow
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 30);
+});
+
+// Mobile nav
+function toggleMobileNav() {
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+
+// Scroll reveal
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// Animated number counter
+function animateCounters() {
+  document.querySelectorAll('[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    let current = 0;
+    const step = Math.ceil(target / 40);
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current + (el.dataset.target === '17' ? '' : '+');
+      if (current >= target) clearInterval(timer);
+    }, 40);
+  });
+}
+// Trigger counter when stats come into view
+const statsObs = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) { animateCounters(); statsObs.disconnect(); }
+}, { threshold: 0.4 });
+const statsEl = document.querySelector('.stats-strip');
+if (statsEl) statsObs.observe(statsEl);
+</script>
+</body>
+</html>
